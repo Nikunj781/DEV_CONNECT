@@ -1,6 +1,8 @@
 package com.devconnect.DevConnect.controller;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -48,11 +50,26 @@ public class DeveloperController {
     }
 
     // GET /api/v1/developers/search?skill=Java&city=Bangalore
+    // @GetMapping("/search")
+    // public List<Developer> getDevelopersBySkillsAndLocation(@RequestParam String skill, @RequestParam String city,
+    //         @RequestParam(required = false, defaultValue = "10") int count) {
+    //     // Logic to retrieve developers by skills and city
+    //     return new ArrayList<>();
+    // }
+
     @GetMapping("/search")
-    public List<Developer> getDevelopersBySkillsAndLocation(@RequestParam String skill, @RequestParam String city,
-            @RequestParam(required = false, defaultValue = "10") int count) {
+    public List<Developer> getDevelopersBySkill(
+            @RequestParam String skill,
+            @RequestParam(required = false) String name,
+            @RequestParam( defaultValue = "0") int count) {
         // Logic to retrieve developers by skills and city
-        return new ArrayList<>();
+        List<Developer> developersWithSkill = new ArrayList<>();
+        for (Developer developer : developerStore.values()) {
+            if (developer.getSkills().contains(skill)) {
+                developersWithSkill.add(developer);
+            }
+        }
+        return developersWithSkill;
     }
 
     // To make ReqParam optional, we can use required=false.
@@ -60,15 +77,16 @@ public class DeveloperController {
     // @RequestParam(required = false) String city
 
     // Body: {"name": "Riya", "email": "riya@example.com"}
-    @PostMapping
-    public Developer createDevelopers(@RequestBody Developer developer) {
-        // Logic to create a new developer
-        System.out.println(developer.getName());
-        System.out.println(developer.getEmail());
-        return developer;
-    }
 
-    @PostMapping
+    // @PostMapping
+    // public Developer createDevelopers(@RequestBody Developer developer) {
+    //     // Logic to create a new developer
+    //     System.out.println(developer.getName());
+    //     System.out.println(developer.getEmail());
+    //     return developer;
+    // }
+
+    @PostMapping 
     public ResponseEntity<Developer> createDeveloper(@RequestBody Developer developer) {
         developer.setId(idCounter.getAndIncrement());
         if(developer.getId()>3){

@@ -1,7 +1,8 @@
 package com.devconnect.DevConnect.dto.model;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Developer {
     private Long id;
@@ -17,12 +18,11 @@ public class Developer {
     private LocalDateTime createdAt;
 
     public Developer() {
-        this.skills = new ArrayList<>();
+        // this.skills = new ArrayList<>();
         this.createdAt = LocalDateTime.now();
     }
 
-    public Developer(Long id, String name, String email, String phoneNumber) {
-        this.id = id;
+    public Developer(String name, String email, String phoneNumber) {
         this.name = name;
         this.email = email;
         this.phoneNumber = phoneNumber;
