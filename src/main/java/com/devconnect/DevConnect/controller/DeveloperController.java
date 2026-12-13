@@ -1,10 +1,12 @@
 package com.devconnect.DevConnect.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -99,6 +101,12 @@ public class DeveloperController {
         return ResponseEntity.ok(developerService.replaceDeveloper(id, developer));
 
 
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<Developer> updateDeveloper(@PathVariable Long id, @RequestBody Map<String, Object> updates) {
+        // Logic to update an existing developer
+        return ResponseEntity.ok(developerService.updateDeveloper(id, updates));
     }
 
 }

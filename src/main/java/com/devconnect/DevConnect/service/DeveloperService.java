@@ -1,6 +1,7 @@
 package com.devconnect.DevConnect.service;
 
 import java.util.List;
+import java.util.Map;
 
 import com.devconnect.DevConnect.dto.model.Developer;
 
@@ -24,7 +25,7 @@ public interface DeveloperService {
     //Replace the existing developer profile with the new one.
     Developer replaceDeveloper(Long id,Developer developer);
 
-
-    // Developer updateDeveloper(Long id, Developer developer);
+    //Partially update the existing developer profile with the new data.
+    Developer updateDeveloper(Long id, Map<String, Object> updates);
     // void deleteDeveloper(Long id);
 }

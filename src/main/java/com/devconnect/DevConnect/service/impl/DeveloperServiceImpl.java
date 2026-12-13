@@ -94,6 +94,47 @@ public class DeveloperServiceImpl implements DeveloperService {
 
         return developer;
     }
-    // Implement the methods defined in the DeveloperService interface here.
+
+    @Override
+    public Developer updateDeveloper(Long id, Map<String, Object> updates) {
+        if(!developerStore.containsKey(id)) {
+            return new Developer();
+        }
+
+        // Developer existingDeveloper = developerStore.get(id);
+
+        // // Update the fields based on the provided updates map.
+        // if(updates.containsKey("name")) {
+        //     existingDeveloper.setName((String) updates.get("name"));
+        // }
+        // if(updates.containsKey("email")) {
+        //     existingDeveloper.setEmail((String) updates.get("email"));
+        // }
+        // if(updates.containsKey("bio")) {
+        //     existingDeveloper.setBio((String) updates.get("bio"));
+        // }
+        // if(updates.containsKey("skills")) {
+        //     existingDeveloper.setSkills((List<String>) updates.get("skills"));
+        // }
+
+        // developerStore.put(id, existingDeveloper);
+        // return existingDeveloper;
+    }
+
+    public Developer updateDeveloperName(Long id, String name){
+
+    }
+
+    public Developer updateDeveloperEmail(Long id, String email){
+
+    }
+
+    public Developer updateDeveloperBio(Long id, String bio){
+
+    }
+
+    public Developer updateDeveloperSkills(Long id, List<String> skills){
+
+    }
 
 }
