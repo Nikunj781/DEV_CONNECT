@@ -13,28 +13,30 @@ import com.devconnect.DevConnect.service.DeveloperService;
 
 @Service
 public class DeveloperServiceImpl implements DeveloperService {
-    // ConcurrentHashMap is thread-safe – safe for concurrent requests
-    // AtomicLong is thread-safe for ID generation
-    private final Map<Long, Developer> developerStore = new ConcurrentHashMap<>();
-    private final AtomicLong idCounter = new AtomicLong(1);
+    
+    private final DeveloperRepository developerRepository;
+
+    public DeveloperServiceImpl(DeveloperRepository developerRepository) {
+        this.developerRepository = developerRepository;
+    }
 
     @Override
     public List<Developer> getAllDevelopers() {
-        return new ArrayList<>(developerStore.values());
+        return developerRepository.findAll();
     }
 
     @Override
     public Developer getDeveloperById(Long id) {
-        if (!developerStore.containsKey(id)) {
+        if (!developerRepository.containsKey(id)) {
             throw new RuntimeException("Developer not found with ID: " + id);
         }
-        return developerStore.get(id);
+        return developerRepository.get(id);
     }
 
     @Override
     public List<Developer> getDeveloperBySkill(String skill) {
         List<Developer> developersWithSkill = new ArrayList<>();
-        for (Developer developer : developerStore.values()) {
+        for (Developer developer : developerRepository.values()) {
             if (developer.getEmail().contains(skill)) {
                 developersWithSkill.add(developer);
             }
@@ -45,7 +47,7 @@ public class DeveloperServiceImpl implements DeveloperService {
     @Override
     public List<Developer> getDeveloperBySkills(String skill1, String skill2) {
         List<Developer> developersWithSkills = new ArrayList<>();
-        for (Developer developer : developerStore.values()) {
+        for (Developer developer : developerRepository.values()) {
             if (developer.getEmail().contains(skill1) && developer.getEmail().contains(skill2)) {
                 developersWithSkills.add(developer);
             }
@@ -57,7 +59,7 @@ public class DeveloperServiceImpl implements DeveloperService {
     public Developer createDeveloper(Developer developer) {
         // Check if the email or phone number already exists in the store.
         // If it does, return the existing developer.
-        for (Developer existingDeveloper : developerStore.values()) {
+        for (Developer existingDeveloper : developerRepository.values()) {
             if (existingDeveloper.getPhoneNumber().equals(developer.getPhoneNumber()) ||
                     existingDeveloper.getEmail().equals(developer.getEmail())) {
                 return developer;
@@ -79,25 +81,25 @@ public class DeveloperServiceImpl implements DeveloperService {
         developer.addSkill("Tensorflow");
 
         // Add the developer to the store.
-        developerStore.put(developer.getId(), developer);
+        developerRepository.put(developer.getId(), developer);
 
         return developer;
     }
 
     @Override
     public Developer replaceDeveloper(Long id, Developer developer) {
-        if(!developerStore.containsKey(id)) {
+        if(!developerRepository.containsKey(id)) {
             return null;
         }
-        developerStore.remove(id);
-        developerStore.put(id, developer);
+        developerRepository.remove(id);
+        developerRepository.put(id, developer);
 
         return developer;
     }
 
     @Override
     public Developer updateDeveloper(Long id, Map<String, Object> updates) {
-        if(!developerStore.containsKey(id)) {
+        if(!developerRepository.containsKey(id)) {
             return new Developer();
         }
 
