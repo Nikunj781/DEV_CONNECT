@@ -2,6 +2,7 @@ package com.devconnect.DevConnect.controller;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -41,10 +42,11 @@ public class DeveloperController {
     // Logic to retrieve developer by ID
     @GetMapping("/{id}")
     public ResponseEntity<Developer> getDeveloperById(@PathVariable Long id) {
-        try{
-            return ResponseEntity.ok(developerService.getDeveloperById(id));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new Developer());
+        Optional<Developer> developer = developerService.getDeveloperById(id);
+        if (developer.isPresent()) {
+            return ResponseEntity.ok(developer.get());
+        } else {
+            return ResponseEntity.notFound().build();
         }
     }
 
@@ -65,10 +67,11 @@ public class DeveloperController {
     // }
 
     @GetMapping("/search")
-    public List<Developer> getDevelopersBySkill(
-            @RequestParam String skill,
-            @RequestParam(required = false) String name,
-            @RequestParam( defaultValue = "0") int count) {
+    public List<Developer> getDeveloperBySkill(
+            @RequestParam String skill
+            // @RequestParam(required = false) String name,
+            // @RequestParam( defaultValue = "0") int count) {
+    ){
         // Logic to retrieve developers by skills and city
         return ResponseEntity.ok(developerService.getDeveloperBySkill(skill)).getBody();
     }
@@ -90,9 +93,11 @@ public class DeveloperController {
     @PostMapping 
     public ResponseEntity<Developer> createDeveloper(@RequestBody Developer developer) {
 
-        return ResponseEntity.status(HttpStatus.CREATED).
-        body(developerService.createDeveloper(developer));
-
+        Developer newDeveloper = developerService.createDeveloper(developer);
+        if(newDeveloper == null) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(newDeveloper);
     }
 
     @PutMapping("/{id}")

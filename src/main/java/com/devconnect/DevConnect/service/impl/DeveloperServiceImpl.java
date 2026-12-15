@@ -3,12 +3,14 @@ package com.devconnect.DevConnect.service.impl;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 import org.springframework.stereotype.Service;
 
 import com.devconnect.DevConnect.dto.model.Developer;
+import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
 
 @Service
@@ -23,25 +25,26 @@ public class DeveloperServiceImpl implements DeveloperService {
     @Override
     public List<Developer> getAllDevelopers() {
         return developerRepository.findAll();
+        // findAll() is a method provided by JpaRepository that retrieves all entities of type Developer from the database.
+        //  It returns a List<Developer> containing all the developer profiles stored in the database.
     }
 
     @Override
-    public Developer getDeveloperById(Long id) {
-        if (!developerRepository.containsKey(id)) {
-            throw new RuntimeException("Developer not found with ID: " + id);
+    public Optional<Developer> getDeveloperById(Long id) {
+
+        Optional<Developer> developer = developerRepository.findById(id);
+
+        if(developer.isPresent()) {
+            return developer;
+        } else {
+            return Optional.empty();
         }
-        return developerRepository.get(id);
+
     }
 
     @Override
     public List<Developer> getDeveloperBySkill(String skill) {
-        List<Developer> developersWithSkill = new ArrayList<>();
-        for (Developer developer : developerRepository.values()) {
-            if (developer.getEmail().contains(skill)) {
-                developersWithSkill.add(developer);
-            }
-        }
-        return developersWithSkill;
+        return developerRepository.getDevelopersBySkill(skill);
     }
 
     @Override
@@ -57,33 +60,12 @@ public class DeveloperServiceImpl implements DeveloperService {
 
     @Override
     public Developer createDeveloper(Developer developer) {
-        // Check if the email or phone number already exists in the store.
-        // If it does, return the existing developer.
-        for (Developer existingDeveloper : developerRepository.values()) {
-            if (existingDeveloper.getPhoneNumber().equals(developer.getPhoneNumber()) ||
-                    existingDeveloper.getEmail().equals(developer.getEmail())) {
-                return developer;
-            }
+        
+        if(developerRepository.findByEmail(developer.getEmail()).isPresent() ||  
+              developerRepository.findByPhoneNumber(developer.getPhoneNumber()).isPresent()) {
+                return null;
         }
-
-        // Assign id.
-        developer.setId(idCounter.getAndIncrement());
-
-        // Assign skills based on the developer's ID.
-        if (developer.getId() > 3) {
-            developer.addSkill("React");
-            developer.addSkill("JS");
-            developer.addSkill("Numpy");
-        }
-
-        developer.addSkill("Python");
-        developer.addSkill("C++");
-        developer.addSkill("Tensorflow");
-
-        // Add the developer to the store.
-        developerRepository.put(developer.getId(), developer);
-
-        return developer;
+        return developerRepository.save(developer);
     }
 
     @Override
