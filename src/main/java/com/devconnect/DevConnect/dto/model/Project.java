@@ -6,16 +6,7 @@ import java.util.List;
 
 import org.hibernate.annotations.Audited.Table;
 
-import jakarta.persistence.CollectionTable;
-import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.PrePersist;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "projects")
@@ -36,8 +27,27 @@ public class Project {
                     joinColumns = @JoinColumn(name = "project_id"))
     private List<String> skills = new ArrayList<>();
 
-    @Column(name = "owner_id", nullable = false)
-    private Long projectOwnerId; // Assuming this is the ID of the developer who owns the project
+    // @Column(name = "owner_id", nullable = false)
+    // private Long projectOwnerId; // Assuming this is the ID of the developer who owns the project
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id", nullable = false)
+    // @JsonIgnore
+    private Developer projectOwner; // Assuming this is the ID of the developer who owns the project
+
+
+    @OneToMany(mappedBy = "project", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    // in mapped by you have to use the value which corresponds to the field in the child entity
+    private List<ProjectMember> members = new ArrayList<>();
+
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "project_tech_stack",
+        joinColumns = @JoinColumn(name = "project_id"),
+        inverseJoinColumns = @JoinColumn(name = "skill_id")
+    )
+    private List<Skill> techStack = new ArrayList<>();
 
     @Column(name = "created_at")
     private LocalDateTime projectCreatedAt;
@@ -88,12 +98,12 @@ public class Project {
         this.projectDescription = projectDescription;
     }
 
-    public Long getProjectOwnerId() {
-        return projectOwnerId;
+    public Developer getProjectOwner() {
+        return projectOwner;
     }
 
-    public void setProjectOwnerId(Long projectOwnerId) {
-        this.projectOwnerId = projectOwnerId;
+    public void setProjectOwner(Developer projectOwner) {
+        this.projectOwner = projectOwner;
     }
 
     public LocalDateTime getProjectCreatedAt() {
@@ -126,6 +136,14 @@ public class Project {
 
     public void setMemberIds(List<Long> memberIds) {
         this.memberIds = memberIds;
+    }
+
+    public List<ProjectMember> getMembers() {
+        return members;
+    }
+
+    public void setMembers(List<ProjectMember> members) {
+        this.members = members;
     }
 
 }

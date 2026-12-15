@@ -4,8 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 import org.springframework.stereotype.Service;
 
@@ -70,55 +68,81 @@ public class DeveloperServiceImpl implements DeveloperService {
 
     @Override
     public Developer replaceDeveloper(Long id, Developer developer) {
-        if(!developerRepository.containsKey(id)) {
+        if(!developerRepository.existsById(id)) {
             return null;
         }
-        developerRepository.remove(id);
-        developerRepository.put(id, developer);
+        developerRepository.deleteById(id);
+        developerRepository.save(developer);
 
         return developer;
     }
 
     @Override
     public Developer updateDeveloper(Long id, Map<String, Object> updates) {
-        if(!developerRepository.containsKey(id)) {
+        if(!developerRepository.existsById(id)) {
             return new Developer();
         }
 
-        // Developer existingDeveloper = developerStore.get(id);
+        Developer existingDeveloper = developerRepository.findById(id).orElse(null);
 
         // // Update the fields based on the provided updates map.
-        // if(updates.containsKey("name")) {
-        //     existingDeveloper.setName((String) updates.get("name"));
-        // }
-        // if(updates.containsKey("email")) {
-        //     existingDeveloper.setEmail((String) updates.get("email"));
-        // }
-        // if(updates.containsKey("bio")) {
-        //     existingDeveloper.setBio((String) updates.get("bio"));
-        // }
-        // if(updates.containsKey("skills")) {
-        //     existingDeveloper.setSkills((List<String>) updates.get("skills"));
-        // }
+        if(updates.containsKey("name")) {
+            existingDeveloper.setName((String) updates.get("name"));
+        }
+        if(updates.containsKey("email")) {
+            existingDeveloper.setEmail((String) updates.get("email"));
+        }
+        if(updates.containsKey("bio")) {
+            existingDeveloper.setBio((String) updates.get("bio"));
+        }
+        if(updates.containsKey("city")) {
+            existingDeveloper.setCity((String) updates.get("city"));
+        }
+        if(updates.containsKey("skills")) {
+            existingDeveloper.setSkills((List<String>) updates.get("skills"));
+        }
 
-        // developerStore.put(id, existingDeveloper);
-        // return existingDeveloper;
+        return developerRepository.save(existingDeveloper);
     }
 
     public Developer updateDeveloperName(Long id, String name){
+        Developer existingDeveloper = developerRepository.findById(id).orElse(null);
+        if (existingDeveloper == null) {
+            return null;
+        }
 
+        existingDeveloper.setName(name);
+        return developerRepository.save(existingDeveloper);
     }
 
     public Developer updateDeveloperEmail(Long id, String email){
+        Developer existingDeveloper = developerRepository.findById(id).orElse(null);
+        if (existingDeveloper == null) {
+            return null;
+        }
 
+        existingDeveloper.setEmail(email);
+        return developerRepository.save(existingDeveloper);
     }
 
     public Developer updateDeveloperBio(Long id, String bio){
+        Developer existingDeveloper = developerRepository.findById(id).orElse(null);
+        if (existingDeveloper == null) {
+            return null;
+        }
 
+        existingDeveloper.setBio(bio);
+        return developerRepository.save(existingDeveloper);
     }
 
     public Developer updateDeveloperSkills(Long id, List<String> skills){
+        Developer existingDeveloper = developerRepository.findById(id).orElse(null);
+        if (existingDeveloper == null) {
+            return null;
+        }
 
+        existingDeveloper.setSkills(skills);
+        return developerRepository.save(existingDeveloper);
     }
 
 }

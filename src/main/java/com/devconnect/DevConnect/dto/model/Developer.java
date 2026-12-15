@@ -4,15 +4,19 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.persistence.CollectionTable;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
@@ -54,11 +58,26 @@ public class Developer {
     @Column(name = "city", length = 100)
     private String city;
 
-    @ElementCollection(fetch = FetchType.LAZY)
-    @CollectionTable(name = "developer_skills",
-                    joinColumns = @JoinColumn(name = "id")
+
+    //              WAY TO CREATE A RELATIONSHIP BETWEEN DEVELOPER AND SKILL ENTITIES
+    // @ElementCollection(fetch = FetchType.LAZY)
+    // @CollectionTable(name = "developer_skills",
+    //                 joinColumns = @JoinColumn(name = "id")
+    // )
+
+
+    //          Way to create a many-to-many relationship between Developer and Skill entities
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "developer_skills", // Join table name
+        // FK pointing to the Developer entity
+        joinColumns = @JoinColumn(name = "developer_id"), // developer_id is the foreign key in the join table that references the Developer entity
+        // FK pointing to the Skill entity
+        inverseJoinColumns = @JoinColumn(name = "skill_id") // inverseJoinColumns is the foreign key in the join table that references the Skill entity
     )
-    private List<String> skills = new ArrayList<>();
+    private List<Skill> skills = new ArrayList<>();
+
+
 
     @Column(name = "linkedIn_url", length = 255)
     private String linkedInURL;
@@ -74,6 +93,40 @@ public class Developer {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+
+    @OneToMany(
+            mappedBy = "projectOwner",
+            fetch = FetchType.LAZY,
+            cascade = CascadeType.ALL
+    )
+    @JsonIgnore
+    private List<Project> ownedProjects = new ArrayList<>();
+
+
+    public List<Project> getOwnedProjects() {
+        return ownedProjects;
+    }
+
+    public void setOwnedProjects(List<Project> ownedProjects) {
+        this.ownedProjects = ownedProjects;
+    }
+
+    @OneToMany(
+            mappedBy = "developer",
+            fetch = FetchType.LAZY,
+            cascade = CascadeType.ALL
+    )
+    private List<ProjectMember> joinedProjects = new ArrayList<>();
+ 
+
+    public List<ProjectMember> getJoinedProjects() {
+        return joinedProjects;
+    }
+
+    public void setJoinedProjects(List<ProjectMember> joinedProjects) {
+        this.joinedProjects = joinedProjects;
+    }
 
     @PrePersist
     protected void onCreate() {
@@ -128,22 +181,22 @@ public class Developer {
         this.bio = bio;
     }
 
-    public List<String> getSkills() {
+    public List<Skill> getSkills() {
         return skills;
     }
 
     // Is this method safe? 
-    public void setSkills(List<String> skills) {
+    public void setSkills(List<Skill> skills) {
         this.skills = (skills == null) ? new ArrayList<>() : skills;
     }
     // It is better to have an addSkill method to add a skill to the list instead of replacing the entire list.
 
-    public void addSkill(String skill) {
+    public void addSkill(Skill skill) {
         if(skills==null) this.skills = new ArrayList<>();
         this.skills.add(skill);
     }
 
-    public void addSkills(List<String> newSkills) {
+    public void addSkills(List<Skill> newSkills) {
         if (newSkills == null) return;              // nothing to add
         if (this.skills == null) this.skills = new ArrayList<>();
         this.skills.addAll(newSkills);

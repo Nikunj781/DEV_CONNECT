@@ -24,7 +24,7 @@ public interface DeveloperService {
     Developer createDeveloper(Developer developer);
 
     //Replace the existing developer profile with the new one.
-    Developer replaceDeveloper(Long id,CreateDeveloperRequest request);
+    Developer replaceDeveloper(Long id,Developer developer);
 
     //Partially update the existing developer profile with the new data.
     Developer updateDeveloper(Long id, Map<String, Object> updates);
