@@ -1,8 +1,7 @@
-package com.devconnect.DevConnect.dto.model;
+package com.devconnect.DevConnect.model;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 import org.hibernate.annotations.Audited.Table;
 

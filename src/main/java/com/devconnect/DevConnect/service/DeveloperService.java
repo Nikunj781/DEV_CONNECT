@@ -1,10 +1,8 @@
 package com.devconnect.DevConnect.service;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
-import com.devconnect.DevConnect.dto.model.Developer;
+import com.devconnect.DevConnect.model.Developer;
 
 public interface DeveloperService {
 

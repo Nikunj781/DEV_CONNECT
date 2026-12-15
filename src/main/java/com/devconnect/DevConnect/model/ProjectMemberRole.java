@@ -1,4 +1,4 @@
-package com.devconnect.DevConnect.dto.model;
+package com.devconnect.DevConnect.model;
 
 public enum ProjectMemberRole {
     

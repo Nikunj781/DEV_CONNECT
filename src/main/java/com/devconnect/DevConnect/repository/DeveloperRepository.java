@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import com.devconnect.DevConnect.dto.model.Developer;
+import com.devconnect.DevConnect.model.Developer;
 
 @Repository
 public interface DeveloperRepository extends JpaRepository<Developer, Long> {

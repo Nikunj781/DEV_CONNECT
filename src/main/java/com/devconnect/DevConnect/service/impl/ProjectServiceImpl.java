@@ -1,13 +1,12 @@
 package com.devconnect.DevConnect.service.impl;
 
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 import org.springframework.stereotype.Service;
 
-import com.devconnect.DevConnect.dto.model.Project;
+import com.devconnect.DevConnect.model.Project;
 import com.devconnect.DevConnect.service.ProjectService;
 
 @Service

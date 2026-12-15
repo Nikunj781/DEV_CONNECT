@@ -2,7 +2,7 @@ package com.devconnect.DevConnect.service;
 
 import java.util.List;
 
-import com.devconnect.DevConnect.dto.model.Project;
+import com.devconnect.DevConnect.model.Project;
 
 public interface  ProjectService {
 
