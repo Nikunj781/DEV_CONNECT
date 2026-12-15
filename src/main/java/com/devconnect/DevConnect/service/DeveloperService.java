@@ -18,7 +18,7 @@ public interface DeveloperService {
     List<Developer> getDeveloperBySkill(String skill);
 
     //Getting developers by two skills (Case-Sensitive)
-    List<Developer> getDeveloperBySkills(String skill1, String skill2);
+    List<Developer> getDevelopersBySkills(String skill1, String skill2);
 
     //Creating a new developer profile.
     Developer createDeveloper(Developer developer);

@@ -9,7 +9,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
+import jakarta.persistence.*;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -104,30 +104,16 @@ public class Developer {
     private List<Project> ownedProjects = new ArrayList<>();
 
 
-    public List<Project> getOwnedProjects() {
-        return ownedProjects;
-    }
-
-    public void setOwnedProjects(List<Project> ownedProjects) {
-        this.ownedProjects = ownedProjects;
-    }
-
+    
     @OneToMany(
-            mappedBy = "developer",
-            fetch = FetchType.LAZY,
-            cascade = CascadeType.ALL
+        mappedBy = "developer",
+        fetch = FetchType.LAZY,
+        cascade = CascadeType.ALL
     )
     private List<ProjectMember> joinedProjects = new ArrayList<>();
  
 
-    public List<ProjectMember> getJoinedProjects() {
-        return joinedProjects;
-    }
-
-    public void setJoinedProjects(List<ProjectMember> joinedProjects) {
-        this.joinedProjects = joinedProjects;
-    }
-
+    
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
@@ -137,7 +123,7 @@ public class Developer {
     protected void onUpdate() {
         this.updatedAt = LocalDateTime.now();
     }
-
+    
     // Empty constructor is required by JPA
     public Developer() {}
 
@@ -152,11 +138,11 @@ public class Developer {
     public Long getId() {
         return id;
     }
-
+    
     public void setId(Long id) {
         this.id = id;
     }
-
+    
     public String getName() {
         return name;
     }
@@ -172,7 +158,7 @@ public class Developer {
     public void setEmail(String email) {
         this.email = email;
     }
-
+    
     public String getBio() {
         return bio;
     }
@@ -180,32 +166,32 @@ public class Developer {
     public void setBio(String bio) {
         this.bio = bio;
     }
-
+    
     public List<Skill> getSkills() {
         return skills;
     }
-
+    
     // Is this method safe? 
     public void setSkills(List<Skill> skills) {
         this.skills = (skills == null) ? new ArrayList<>() : skills;
     }
     // It is better to have an addSkill method to add a skill to the list instead of replacing the entire list.
-
+    
     public void addSkill(Skill skill) {
         if(skills==null) this.skills = new ArrayList<>();
         this.skills.add(skill);
     }
-
+    
     public void addSkills(List<Skill> newSkills) {
         if (newSkills == null) return;              // nothing to add
         if (this.skills == null) this.skills = new ArrayList<>();
         this.skills.addAll(newSkills);
     }   
-
+    
     public String getLinkedInURL() {
         return linkedInURL;
     }
-
+    
     public void setLinkedInURL(String linkedInURL) {
         this.linkedInURL = linkedInURL;
     }
@@ -213,11 +199,11 @@ public class Developer {
     public String getGithubURL() {
         return githubURL;
     }
-
+    
     public void setGithubURL(String githubURL) {
         this.githubURL = githubURL;
     }
-
+    
     public Double getYearsOfExperience() {
         return yearsOfExperience;
     }
@@ -229,7 +215,7 @@ public class Developer {
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
-
+    
     public String getCity() {
         return city;
     }
@@ -237,13 +223,29 @@ public class Developer {
     public void setCity(String city) {
         this.city = city;
     }
-
+    
     public String getPhoneNumber() {
         return phoneNumber;
     }
 
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
+    }
+    
+    public List<Project> getOwnedProjects() {
+        return ownedProjects;
+    }
+    
+    public void setOwnedProjects(List<Project> ownedProjects) {
+        this.ownedProjects = ownedProjects;
+    }
+    
+    public List<ProjectMember> getJoinedProjects() {
+        return joinedProjects;
+    }
+    
+    public void setJoinedProjects(List<ProjectMember> joinedProjects) {
+        this.joinedProjects = joinedProjects;
     }
 
 

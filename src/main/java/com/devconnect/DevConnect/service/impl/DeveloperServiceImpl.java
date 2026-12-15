@@ -42,13 +42,13 @@ public class DeveloperServiceImpl implements DeveloperService {
 
     @Override
     public List<Developer> getDeveloperBySkill(String skill) {
-        return developerRepository.getDevelopersBySkill(skill);
+        return developerRepository.getDeveloperBySkill(skill);
     }
 
     @Override
-    public List<Developer> getDeveloperBySkills(String skill1, String skill2) {
+    public List<Developer> getDevelopersBySkills(String skill1, String skill2) {
         List<Developer> developersWithSkills = new ArrayList<>();
-        for (Developer developer : developerRepository.values()) {
+        for (Developer developer : developerRepository.findAll()) {
             if (developer.getEmail().contains(skill1) && developer.getEmail().contains(skill2)) {
                 developersWithSkills.add(developer);
             }

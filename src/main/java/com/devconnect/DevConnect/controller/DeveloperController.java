@@ -33,8 +33,8 @@ public class DeveloperController {
     // ConcurrentHashMap is thread-safe – safe for concurrent requests
     // AtomicLong is thread-safe for ID generation
     // WARNING: All data is lost when the server restarts!
-   
-    @GetMapping 
+
+    @GetMapping
     public List<Developer> getAllDevelopers() {
         return ResponseEntity.ok(developerService.getAllDevelopers()).getBody();
     }
@@ -55,23 +55,24 @@ public class DeveloperController {
         // List<Developer> developers = new ArrayList<>();
         // developers.add(new Developer(1L, "John Doe", "john.doe@example.com"));
         // return developers;
-        return ResponseEntity.ok(developerService.getDeveloperBySkills(skill1, skill2)).getBody();
+        return ResponseEntity.ok(developerService.getDevelopersBySkills(skill1, skill2)).getBody();
     }
 
     // GET /api/v1/developers/search?skill=Java&city=Bangalore
     // @GetMapping("/search")
-    // public List<Developer> getDevelopersBySkillsAndLocation(@RequestParam String skill, @RequestParam String city,
-    //         @RequestParam(required = false, defaultValue = "10") int count) {
-    //     // Logic to retrieve developers by skills and city
-    //     return new ArrayList<>();
+    // public List<Developer> getDevelopersBySkillsAndLocation(@RequestParam String
+    // skill, @RequestParam String city,
+    // @RequestParam(required = false, defaultValue = "10") int count) {
+    // // Logic to retrieve developers by skills and city
+    // return new ArrayList<>();
     // }
 
     @GetMapping("/search")
     public List<Developer> getDeveloperBySkill(
             @RequestParam String skill
-            // @RequestParam(required = false) String name,
-            // @RequestParam( defaultValue = "0") int count) {
-    ){
+    // @RequestParam(required = false) String name,
+    // @RequestParam( defaultValue = "0") int count) {
+    ) {
         // Logic to retrieve developers by skills and city
         return ResponseEntity.ok(developerService.getDeveloperBySkill(skill)).getBody();
     }
@@ -84,17 +85,17 @@ public class DeveloperController {
 
     // @PostMapping
     // public Developer createDevelopers(@RequestBody Developer developer) {
-    //     // Logic to create a new developer
-    //     System.out.println(developer.getName());
-    //     System.out.println(developer.getEmail());
-    //     return developer;
+    // // Logic to create a new developer
+    // System.out.println(developer.getName());
+    // System.out.println(developer.getEmail());
+    // return developer;
     // }
 
-    @PostMapping 
+    @PostMapping
     public ResponseEntity<Developer> createDeveloper(@RequestBody Developer developer) {
 
         Developer newDeveloper = developerService.createDeveloper(developer);
-        if(newDeveloper == null) {
+        if (newDeveloper == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(newDeveloper);
@@ -102,9 +103,8 @@ public class DeveloperController {
 
     @PutMapping("/{id}")
     public ResponseEntity<Developer> replaceDeveloper(@PathVariable Long id, @RequestBody Developer developer) {
-        
-        return ResponseEntity.ok(developerService.replaceDeveloper(id, developer));
 
+        return ResponseEntity.ok(developerService.replaceDeveloper(id, developer));
 
     }
 
