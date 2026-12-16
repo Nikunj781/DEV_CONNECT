@@ -9,8 +9,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
+import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
+import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequestDTO;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.service.DeveloperService;
+
+import jakarta.validation.Valid;
 
 @RequestMapping("/api/v1/developers")
 @RestController
@@ -34,8 +38,8 @@ public class DeveloperController {
 
     // Logic to retrieve developer by ID
     @GetMapping("/{id}")
-    public ResponseEntity<Developer> getDeveloperById(@PathVariable Long id) {
-        Optional<Developer> developer = developerService.getDeveloperById(id);
+    public ResponseEntity<DeveloperResponseDTO> getDeveloperById(@PathVariable Long id) {
+        Optional<DeveloperResponseDTO> developer = developerService.getDeveloperById(id);
         if (developer.isPresent()) {
             return ResponseEntity.ok(developer.get());
         } else {
@@ -85,19 +89,21 @@ public class DeveloperController {
     // }
 
     @PostMapping
-    public ResponseEntity<Developer> createDeveloper(@RequestBody CreateDeveloperRequest createDeveloperRequest) {
+    public ResponseEntity<DeveloperResponseDTO> createDeveloper(
+        @Valid @RequestBody CreateDeveloperRequest createDeveloperRequest) {
 
-        Developer newDeveloper = developerService.createDeveloper(createDeveloperRequest);
-        if (newDeveloper == null) {
+        DeveloperResponseDTO responseDTO = developerService.createDeveloper(createDeveloperRequest);
+        if (responseDTO == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
-        return ResponseEntity.status(HttpStatus.CREATED).body(newDeveloper);
+        return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Developer> replaceDeveloper(@PathVariable Long id, @RequestBody Developer developer) {
+    public ResponseEntity<DeveloperResponseDTO> replaceDeveloper(@PathVariable Long id,
+        @Valid @RequestBody UpdateDeveloperRequestDTO requestDTO) {
 
-        return ResponseEntity.ok(developerService.replaceDeveloper(id, developer));
+        return ResponseEntity.ok(developerService.replaceDeveloper(id, requestDTO));
 
     }
 

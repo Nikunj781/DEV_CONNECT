@@ -5,6 +5,8 @@ import java.util.*;
 import org.springframework.stereotype.Service;
 
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
+import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
+import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequestDTO;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
@@ -55,24 +57,36 @@ public class DeveloperServiceImpl implements DeveloperService {
     }
 
     @Override
-    public Developer createDeveloper(CreateDeveloperRequest createDeveloperRequest) {
+    public DeveloperResponseDTO createDeveloper(CreateDeveloperRequest createDeveloperRequest) {
         
         if(developerRepository.findByEmail(createDeveloperRequest.getEmail()).isPresent() ||  
               developerRepository.findByPhoneNumber(createDeveloperRequest.getPhoneNumber()).isPresent()) {
                 return null;
         }
-        return developerRepository.save(createDeveloper(createDeveloperRequest));
+        developerRepository.save(createDeveloper(createDeveloperRequest));
+
+        return new DeveloperResponseDTO;
     }
 
     @Override
-    public Developer replaceDeveloper(Long id, Developer developer) {
-        if(!developerRepository.existsById(id)) {
-            return null;
-        }
-        developerRepository.deleteById(id);
-        developerRepository.save(developer);
+    public DeveloperResponseDTO replaceDeveloper(Long id,UpdateDeveloperRequestDTO request) {
 
-        return developer;
+            boolean isPresent = developerRepository.existsById(id);
+            if(!isPresent){
+                throw new ResourceNotFoundException("Developer", "id", id);
+            }
+
+            Developer developer = new Developer();
+            developer.setId(id);
+            developer.setName(request.getName());
+            developer.setEmail(request.getEmail());
+            developer.setPhoneNumber(request.getPhoneNumber());
+            developer.setBio(request.getBio());
+            developer.setYearsOfExperience(request.getYearsOfExperience());
+
+            Developer updatedDeveloper = developerRepository.save(developer);
+
+            return new DeveloperResponseDTO();
     }
 
     @Override
