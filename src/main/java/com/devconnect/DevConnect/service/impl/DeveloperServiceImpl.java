@@ -4,6 +4,7 @@ import java.util.*;
 
 import org.springframework.stereotype.Service;
 
+import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
@@ -54,13 +55,13 @@ public class DeveloperServiceImpl implements DeveloperService {
     }
 
     @Override
-    public Developer createDeveloper(Developer developer) {
+    public Developer createDeveloper(CreateDeveloperRequest createDeveloperRequest) {
         
-        if(developerRepository.findByEmail(developer.getEmail()).isPresent() ||  
-              developerRepository.findByPhoneNumber(developer.getPhoneNumber()).isPresent()) {
+        if(developerRepository.findByEmail(createDeveloperRequest.getEmail()).isPresent() ||  
+              developerRepository.findByPhoneNumber(createDeveloperRequest.getPhoneNumber()).isPresent()) {
                 return null;
         }
-        return developerRepository.save(developer);
+        return developerRepository.save(createDeveloper(createDeveloperRequest));
     }
 
     @Override

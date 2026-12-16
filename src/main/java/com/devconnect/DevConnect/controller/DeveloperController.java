@@ -1,10 +1,14 @@
 package com.devconnect.DevConnect.controller;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
-import org.springframework.http.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.service.DeveloperService;
 
@@ -81,9 +85,9 @@ public class DeveloperController {
     // }
 
     @PostMapping
-    public ResponseEntity<Developer> createDeveloper(@RequestBody Developer developer) {
+    public ResponseEntity<Developer> createDeveloper(@RequestBody CreateDeveloperRequest createDeveloperRequest) {
 
-        Developer newDeveloper = developerService.createDeveloper(developer);
+        Developer newDeveloper = developerService.createDeveloper(createDeveloperRequest);
         if (newDeveloper == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }

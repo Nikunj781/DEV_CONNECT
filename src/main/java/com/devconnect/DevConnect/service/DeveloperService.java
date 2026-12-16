@@ -2,6 +2,7 @@ package com.devconnect.DevConnect.service;
 
 import java.util.*;
 
+import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
 import com.devconnect.DevConnect.model.Developer;
 
 public interface DeveloperService {
@@ -19,7 +20,7 @@ public interface DeveloperService {
     List<Developer> getDevelopersBySkills(String skill1, String skill2);
 
     //Creating a new developer profile.
-    Developer createDeveloper(Developer developer);
+    Developer createDeveloper(CreateDeveloperRequest createDeveloperRequest);
 
     //Replace the existing developer profile with the new one.
     Developer replaceDeveloper(Long id,Developer developer);
