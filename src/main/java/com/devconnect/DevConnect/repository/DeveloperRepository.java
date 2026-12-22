@@ -29,8 +29,6 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
     // Derived Query Methods
     // Spring Data JPA can automatically generate queries based on method names.
 
-
-
     /**
      * Derived query : SELECT * FROM developers WHERE email = ?
      * Spring parses: findBy → WHERE, Email → email column
@@ -39,7 +37,6 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
      * @return
      */
     Optional<Developer> findByEmail(String email);
-
 
     /**
      * Derived query : SELECT * FROM developers WHERE phone_number = ?
@@ -52,14 +49,14 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
 
     @Query("SELECT DISTINCT d FROM Developer d Join d.skills s WHERE LOWER(s) = LOWER(:skill)")
     List<Developer> getDeveloperBySkill(@Param("skill") String skill);
-    
+
+    @Query("SELECT DISTINCT d FROM Developer d JOIN FETCH d.skills WHERE d.id IN :ids")
+    List<Developer> getDeveloperWithSkill(@Param("ids") List<Long> ids);
 
     @Query("SELECT DISTINCT d FROM Developer d Join d.skills s WHERE LOWER(s) = LOWER(:skill)")
     Page<Developer> getDeveloperBySkill(@Param("skill") String skill, Pageable pageable);
 
-
-
     @Query("SELECT DISTINCT d FROM Developer d JOIN d.skills s1 JOIN d.skills s2 " +
-       "WHERE LOWER(s1) = LOWER(:skill1) AND LOWER(s2) = LOWER(:skill2)")
+            "WHERE LOWER(s1) = LOWER(:skill1) AND LOWER(s2) = LOWER(:skill2)")
     List<Developer> getDevelopersBySkills(@Param("skill1") String skill1, @Param("skill2") String skill2);
 }

@@ -4,12 +4,20 @@ import java.util.List;
 
 import org.springframework.data.domain.Page;
 
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 /**
  * Generic wrapper for paginated API responses.
  * Hides Spring Data's Page internals from API consumers.
  *
  * @param <T> The type of content in each page (e.g., DeveloperResponse)
  */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class PageResponseDTO<T> {
 
     private List<T> content;
@@ -18,8 +26,6 @@ public class PageResponseDTO<T> {
     private long totalElements;
     private boolean first;
     private boolean last;
-
-    public PageResponseDTO() {}
 
     public static <T> PageResponseDTO<T> of(Page<T> pageData) {
         PageResponseDTO<T> response = new PageResponseDTO<>();

@@ -35,6 +35,10 @@ public class Skill {
 
     public Skill() {}
 
+    public Skill(String name) {
+        this.name = name;
+    }
+
     public Skill(String name, String category) {
         this.name = name;
         this.category = category;

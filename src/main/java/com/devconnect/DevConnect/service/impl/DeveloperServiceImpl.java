@@ -12,10 +12,14 @@ import com.devconnect.DevConnect.dto.PageResponseDTO;
 import com.devconnect.DevConnect.dto.developer.*;
 import com.devconnect.DevConnect.exception.ResourceNotFoundException;
 import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.model.Skill;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
 
+import org.springframework.transaction.annotation.Transactional;
+
 @Service
+@Transactional(readOnly = true)
 public class DeveloperServiceImpl implements DeveloperService {
 
     private static final int MAX_PAGE_SIZE = 100;
@@ -40,26 +44,42 @@ public class DeveloperServiceImpl implements DeveloperService {
     @Override
     public PageResponseDTO<DeveloperResponseDTO> getAllDevelopers(int page, int size, String sort, String order) {
 
-        if(size>MAX_PAGE_SIZE) size = MAX_PAGE_SIZE;
-        if(size<1) size = DEFAULT_PAGE_SIZE;
-        if(page<0) page = 0;
+        if (size > MAX_PAGE_SIZE)
+            size = MAX_PAGE_SIZE;
+        if (size < 1)
+            size = DEFAULT_PAGE_SIZE;
+        if (page < 0)
+            page = 0;
 
         Sort sorted;
 
-        if(order.equals("asc")){
-            sorted = Sort.by(Sort.Direction.ASC,sort);
-        }else{
-            sorted = Sort.by(Sort.Direction.DESC,sort);
+        if (order.equals("asc")) {
+            sorted = Sort.by(Sort.Direction.ASC, sort);
+        } else {
+            sorted = Sort.by(Sort.Direction.DESC, sort);
 
         }
 
-        Pageable pageable = PageRequest.of(page,size,sorted);
-        Page<Developer> developerPage = developerRepository.findAll(pageable);
+        Pageable pageable = PageRequest.of(page, size, sorted);
+        Page<Developer> developerIdsPage = developerRepository.findAll(pageable);
 
-        Page<DeveloperResponseDTO> developerResponsePage = developerPage.
-                map(DeveloperResponseDTO::from);
+        // New code query
+        List<Long> ids = developerIdsPage.getContent().stream().map(Developer::getId).toList();
 
-        return PageResponseDTO.of(developerResponsePage);
+        List<Developer> developerWithSkills = developerRepository.getDeveloperWithSkill(ids);
+
+        List<DeveloperResponseDTO> developerResponse = developerWithSkills.stream()
+                .map(DeveloperResponseDTO::from).toList();
+
+        PageResponseDTO<DeveloperResponseDTO> response = new PageResponseDTO<>();
+        response.setContent(developerResponse);
+        response.setTotalElements(developerIdsPage.getTotalElements());
+        response.setPage(developerIdsPage.getNumber());
+        response.setSize(developerIdsPage.getSize());
+        response.setFirst(developerIdsPage.isFirst());
+        response.setLast(developerIdsPage.isLast());
+
+        return response;
     }
 
     // @Override
@@ -108,9 +128,19 @@ public class DeveloperServiceImpl implements DeveloperService {
               developerRepository.findByPhoneNumber(createDeveloperRequest.getPhoneNumber()).isPresent()) {
                 return null;
         }
-        developerRepository.save(createDeveloper(createDeveloperRequest));
+        // developerRepository.save(createDeveloper(createDeveloperRequest));
 
-        return new DeveloperResponseDTO;
+        // return new DeveloperResponseDTO();
+
+         Developer developer = new Developer();
+        developer.setEmail(createDeveloperRequest.getEmail());
+        developer.setPhoneNumber(createDeveloperRequest.getPhoneNumber());
+        developer.setBio(createDeveloperRequest.getBio());
+        // Set the remaining values
+
+        developerRepository.save(developer);
+
+        return new DeveloperResponseDTO();
     }
 
     @Override
@@ -156,7 +186,7 @@ public class DeveloperServiceImpl implements DeveloperService {
             existingDeveloper.setCity((String) updates.get("city"));
         }
         if (updates.containsKey("skills")) {
-            existingDeveloper.setSkills((List<String>) updates.get("skills"));
+            existingDeveloper.setSkills(toSkillList((List<String>) updates.get("skills")));
         }
 
         return developerRepository.save(existingDeveloper);
@@ -198,8 +228,19 @@ public class DeveloperServiceImpl implements DeveloperService {
             return null;
         }
 
-        existingDeveloper.setSkills(skills);
+        existingDeveloper.setSkills(toSkillList(skills));
         return developerRepository.save(existingDeveloper);
+    }
+
+    private List<Skill> toSkillList(List<String> skillNames) {
+        if (skillNames == null) {
+            return new ArrayList<>();
+        }
+        List<Skill> skillList = new ArrayList<>();
+        for (String name : skillNames) {
+            skillList.add(new Skill(name));
+        }
+        return skillList;
     }
 
 }
