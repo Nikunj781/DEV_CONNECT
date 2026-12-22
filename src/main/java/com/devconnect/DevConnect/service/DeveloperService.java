@@ -7,12 +7,13 @@ import java.util.Optional;
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
 import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequestDTO;
+import com.devconnect.DevConnect.dto.PageResponseDTO;
 import com.devconnect.DevConnect.model.Developer;
 
 public interface DeveloperService {
 
     //Retreives all the developer profiles.
-    List<Developer> getAllDevelopers();
+    PageResponseDTO<DeveloperResponseDTO> getAllDevelopers(int page,int size,String sort, String order);
 
     //Retreives a developer profile by ID.
     Optional<DeveloperResponseDTO> getDeveloperById(Long id);

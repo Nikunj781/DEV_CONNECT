@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
 import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequestDTO;
+import com.devconnect.DevConnect.dto.PageResponseDTO;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.service.DeveloperService;
 
@@ -32,8 +33,17 @@ public class DeveloperController {
     // WARNING: All data is lost when the server restarts!
 
     @GetMapping
-    public List<Developer> getAllDevelopers() {
-        return ResponseEntity.ok(developerService.getAllDevelopers()).getBody();
+    public ResponseEntity<PageResponseDTO<DeveloperResponseDTO>> getAllDevelopers(
+        // return ResponseEntity.ok(developerService.getAllDevelopers()).getBody();
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestParam(defaultValue = "name") String sort,
+        @RequestParam(defaultValue = "asc") String order
+    ){
+        PageResponseDTO<DeveloperResponseDTO> responseDTO = 
+                developerService.getAllDevelopers(page,size,sort,order);
+
+        return ResponseEntity.ok(responseDTO);
     }
 
     // Logic to retrieve developer by ID
