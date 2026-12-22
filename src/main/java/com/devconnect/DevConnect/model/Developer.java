@@ -46,7 +46,6 @@ public class Developer {
     @Column(name = "name", nullable = false, length = 100)
     private String name;
 
-    @Id
     @Column(name = "phoneNumber", nullable = false, unique = true, length = 255)
     private String phoneNumber;
 
