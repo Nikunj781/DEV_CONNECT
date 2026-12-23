@@ -1,5 +1,6 @@
 package com.devconnect.DevConnect.controller;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -23,12 +24,14 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<AuthResponseDTO> register(@Valid @RequestBody RegisterRequestDTO registerRequestDTO) {
-        return null; // placeholder until the service is written
+        AuthResponseDTO response = authService.register(registerRequestDTO);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponseDTO> login(@Valid @RequestBody LoginRequestDTO loginRequestDTO) {
-        return null; // placeholder until the service is written
+        AuthResponseDTO authResponseDTO = authService.login(loginRequestDTO);
+        return ResponseEntity.ok(authResponseDTO);
     }
 
 
