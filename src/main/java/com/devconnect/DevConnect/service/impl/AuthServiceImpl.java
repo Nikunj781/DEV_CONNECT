@@ -4,9 +4,13 @@ import com.devconnect.DevConnect.dto.auth.AuthResponseDTO;
 import com.devconnect.DevConnect.dto.auth.LoginRequestDTO;
 import com.devconnect.DevConnect.dto.auth.RegisterRequestDTO;
 import com.devconnect.DevConnect.exception.EmailAlreadyExistsException;
+import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.model.User;
+import com.devconnect.DevConnect.model.UserRole;
 import com.devconnect.DevConnect.repository.UserRepository;
 import com.devconnect.DevConnect.service.AuthService;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
@@ -16,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 public class AuthServiceImpl implements AuthService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public AuthResponseDTO register(RegisterRequestDTO registerRequest) {
@@ -24,7 +29,26 @@ public class AuthServiceImpl implements AuthService {
             throw new EmailAlreadyExistsException(normalizedEmail);
         }
 
-        return null;
+        Developer developer = new Developer();
+        developer.setName(registerRequest.getName());
+        developer.setEmail(normalizedEmail);
+
+        String passwordHash = passwordEncoder.encode(registerRequest.getPassword());
+
+        User user = new User();
+        user.setEmail(normalizedEmail);
+        user.setPasswordHash(passwordHash);
+        user.setRole(UserRole.DEVELOPER);
+        user.setDeveloper(developer);
+
+        User createdUser = userRepository.save(user);
+
+
+        return AuthResponseDTO.of(
+            createdUser.getId(),
+            createdUser.getEmail(),
+            createdUser.getRole().name(),
+            "User registered successfully");
     }
 
     @Override
